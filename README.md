@@ -78,6 +78,10 @@ Click the toolbar icon to open the popup:
   and notifications with stream popouts disabled open their usual page. If neither
   platform is available, the biggest available stream opens instead.
 - **Scan now** — forces an immediate pass without waiting for the 30s interval.
+- **Feedback** — the popup footer links to **Report a bug** and **Suggest a
+  feature**, which open a pre-filled GitHub issue, and to **Email** for anyone
+  without a GitHub account. The pre-filled text includes only the extension
+  version and browser; nothing is sent until you submit it yourself.
 - **Send a test alert** — fires a synthetic alert down the real toast and
   notification paths, so you can confirm delivery works without waiting for a
   followed team to actually play.

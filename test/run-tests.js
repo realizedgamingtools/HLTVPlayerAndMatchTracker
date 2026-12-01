@@ -27,7 +27,8 @@ const MODULES = [
   'src/core/rules.js',
   'src/core/alerts.js',
   'src/core/parser.js',
-  'src/core/streams.js'
+  'src/core/streams.js',
+  'src/core/feedback.js'
 ];
 
 for (const relative of MODULES) {
@@ -1007,6 +1008,44 @@ test('following a player captures identity, team and personal channels', () => {
 
   players = HTA.players.unfollowPlayer(players, { id: '7998' });
   assertEqual(Object.keys(players).length, 0, 'unfollowed');
+});
+
+/* --------------------------------------------------------------- feedback */
+
+test('feedback links pre-fill version and browser, and nothing else', () => {
+  const { issueUrl, mailtoUrl, REPO_URL, CONTACT_EMAIL } = HTA.feedback;
+  const env = { version: '1.2.2', userAgent: 'Mozilla/5.0 Chrome/151' };
+
+  const bug = new URL(issueUrl('bug', env));
+  assertEqual(`${bug.origin}${bug.pathname}`, `${REPO_URL}/issues/new`, 'bug opens a new issue');
+  assertEqual(bug.searchParams.get('labels'), 'bug', 'bug label');
+  assert(bug.searchParams.get('title').startsWith('Bug'), 'bug title prefix');
+  const bugBody = bug.searchParams.get('body');
+  assert(bugBody.includes('Extension version: 1.2.2'), 'body carries the version');
+  assert(bugBody.includes('Browser: Mozilla/5.0 Chrome/151'), 'body carries the browser');
+
+  const idea = new URL(issueUrl('feature', env));
+  assertEqual(idea.searchParams.get('labels'), 'enhancement', 'feature label');
+  assert(idea.searchParams.get('title').startsWith('Idea'), 'feature title prefix');
+
+  const bare = new URL(issueUrl('bug', {})).searchParams.get('body');
+  assert(!bare.includes('Extension version'), 'no diagnostics without an environment');
+
+  let threw = false;
+  try {
+    issueUrl('praise', env);
+  } catch (error) {
+    threw = true;
+  }
+  assert(threw, 'unknown kinds are rejected');
+
+  const mail = mailtoUrl(env);
+  assert(mail.startsWith(`mailto:${CONTACT_EMAIL}?`), 'mailto goes to the contact address');
+  assert(!mail.includes('+'), 'mailto encodes spaces as %20, not +');
+  const subject = decodeURIComponent(/subject=([^&]*)/.exec(mail)[1]);
+  assert(subject.includes('v1.2.2'), 'subject carries the version');
+  const mailBody = decodeURIComponent(/body=([^&]*)/.exec(mail)[1]);
+  assert(mailBody.includes('Browser: Mozilla/5.0 Chrome/151'), 'mail body carries the browser');
 });
 
 /* ----------------------------------------------------------------- report */
