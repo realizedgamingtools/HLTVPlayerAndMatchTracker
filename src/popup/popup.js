@@ -34,7 +34,10 @@
     scanNow: document.getElementById('scan-now'),
     scanHint: document.getElementById('scan-hint'),
     testAlert: document.getElementById('test-alert'),
-    testHint: document.getElementById('test-hint')
+    testHint: document.getElementById('test-hint'),
+    feedbackBug: document.getElementById('feedback-bug'),
+    feedbackFeature: document.getElementById('feedback-feature'),
+    feedbackEmail: document.getElementById('feedback-email')
   };
 
   let settings = HTA.defaultSettings();
@@ -481,9 +484,23 @@
     el.testAlert.disabled = false;
   });
 
+  /* ------------------------------------------------------------- feedback */
+
+  /** Pre-fill the feedback links with the version and browser, nothing more. */
+  function renderFeedbackLinks() {
+    const env = {
+      version: chrome.runtime.getManifest().version,
+      userAgent: navigator.userAgent
+    };
+    el.feedbackBug.href = HTA.feedback.issueUrl('bug', env);
+    el.feedbackFeature.href = HTA.feedback.issueUrl('feature', env);
+    el.feedbackEmail.href = HTA.feedback.mailtoUrl(env);
+  }
+
   /* ----------------------------------------------------------------- boot */
 
   (async function init() {
+    renderFeedbackLinks();
     [settings, followedTeams, matchRules, followedPlayers] = await Promise.all([
       HTA.storage.getSettings(),
       HTA.storage.getFollowedTeams(),

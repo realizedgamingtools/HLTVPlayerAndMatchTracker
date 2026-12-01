@@ -107,7 +107,7 @@ if (popupPath && exists(popupPath)) {
   let checked = 0;
   while ((asset = assetPattern.exec(html)) !== null) {
     const target = asset[1];
-    if (/^(https?:|data:|#)/.test(target)) continue;
+    if (/^(https?:|data:|mailto:|#)/.test(target)) continue;
     const resolved = path.posix.normalize(path.posix.join(popupDir, target));
     checked += 1;
     if (!exists(resolved)) fail(`${popupPath} references a missing asset: ${target}`);

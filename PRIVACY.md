@@ -77,6 +77,10 @@ extension removes all of its stored data from your browser.
 
 realizedextensions@gmail.com
 
+The popup's feedback links open a GitHub issue or an email draft pre-filled
+with the extension version and your browser's user agent. They send nothing on
+their own: you see and can edit everything before you choose to submit it.
+
 ## Affiliation
 
 This is an independent project. It is not affiliated with, endorsed by, or
